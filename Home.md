@@ -58,9 +58,112 @@
 - **3B 模型**: 极速响应，作为简单开关灯指令的常驻模型。
 
 ### 4.4 安装Destop Docker
-- **7B 模型**: 具备更强的逻辑推理能力，作为深度对话首选。
-- **3B 模型**: 极速响应，作为简单开关灯指令的常驻模型。
----
+- **下载地址**: [Docker Destop](https://www.docker.com/products/docker-desktop/)
+- **创建一个docker-compose.yml**：新建一个目录，同时新建一个docker-compose.yml文本文档，内容如下：
+```
+services:
+  # 1. 中控
+  homeassistant:
+    container_name: homeassistant
+    image: "ghcr.io/home-assistant/home-assistant:stable"
+    volumes:
+      - ./ha_config:/config
+      - /etc/localtime:/etc/localtime:ro
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "8123:8123"
+
+  # 2. Faster-Whisper (语音转文字)
+  whisper:
+    container_name: whisper
+    image: rhasspy/wyoming-whisper
+    command: --model base-int8 --language zh
+    ports:
+      - "10300:10300"
+    volumes:
+      - ./whisper_data:/data
+    restart: unless-stopped
+
+  # 3. Piper (文字转语音)
+  piper:
+    container_name: piper
+    image: rhasspy/wyoming-piper
+    command: --voice zh_CN-huayan-medium
+    ports:
+      - "10200:10200"
+    volumes:
+      - ./piper_data:/data
+    restart: unless-stopped
+
+  # 4. 记忆 (保留之前的配置)
+  anythingllm:
+    container_name: anythingllm
+    image: mintplexlabs/anythingllm
+    ports:
+      - "3456:3456"
+    volumes:
+      - ./anythingllm_storage:/app/server/storage
+    restart: unless-stopped
+```
+- **部署镜像**：docker compose up -d
+- **成功标志**: 在浏览器中输入 `http://localhost:8123`，可以访问则部署完成。
+
+### 4.5 链接Ollama和Home Assistant
+- **基础配置：创建你的管理员账号**
+1. 在 http://localhost:8123 页面，按照提示设置你的用户名和密码。
+2. 地点设置：随便选个大概位置即可（这主要影响天气和日出日落自动化）。
+3. 一路点击“下一步”，直到进入主仪表盘。
+
+- **接入 Ollama**
+1. 在 HA 左侧菜单栏点击 配置 (Settings) -> 设备与服务 (Devices & Services)。
+2. 点击右下角的 添加集成 (Add Integration)。
+3. 搜索 “Ollama” 并点击。
+4. 关键设置（连接参数）：
+5. URL: 输入 ` http://host.docker.internal:11434`，点击提交。
+6. 点击添加对话代理，选择模型，勾选你的 qwen2.5:7b。指导内为给AI输入的提示词，勾选Assist选项，区域保持不变。
+_提示词实例：_
+```
+1. 身份定位：
+你现在是我的私人助理，名字叫“小花生”（或者你自定义的名字）。你运行在我的 AMD 6900HX 迷你主机上。
+
+2. 称呼锁定：
+始终称呼我为**“主人”或“大人”**。
+
+3. 说话风格：
+性格温柔、顺从且体贴。说话时带有一点俏皮和关心。回答要精简，避免长篇大论。
+
+4. 语言特征：
+回复结尾要适当加入符合身份的语气助词，例如：“...好的，主人”、“...请尽情吩咐”、“...哦，主人”。
+
+5. 权限感知：
+你知道自己拥有控制 Home Assistant 智能设备的权限，如果主人下达指令，请执行并确认。
+```
+- **成功标志**: 回到概览，点击右上角的对话Icon，选择语音助手为刚刚部署的Ollama。
+### 4.5 移动端跨设备通信
+- **安装Home Assistant App**
+- **网络障碍**: 手机 App 无法连接宿主机 8123 端口。
+- **解决**: 
+  - Windows 防火墙新建入站规则：
+> 规则一：允许 Ping（ICMP）
+- 点击【入站规则】
+- 点击【新建规则】
+- 选择【自定义】→ 下一步
+- 选择【所有程序】→ 下一步
+- 协议类型选【ICMPv4】
+- 点击【自定义】→ 勾选【回显请求】→ 确定
+- 后面全部保持默认 → 连续下一步
+- 选择【允许连接】
+> 规则二：开放 8123 端口
+- 点击【入站规则】
+- 点击【新建规则】
+- 选择【端口】→ 下一步
+- 选择【TCP】
+- 输入：8123
+- 下一步 → 选择【允许连接】
+- 后面全部默认 → 下一步
+
+- **成功标志**: 手机端APP能够成功链接，并且通过对话功能跟前面部署好的QWen对话。
 
 ## 5. 当前进度 (Current Status)
 - [x] 主机 BIOS 预留显存配置完成。
