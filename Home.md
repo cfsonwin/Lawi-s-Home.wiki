@@ -47,8 +47,8 @@
    - 下载地址：[Ollama for Windows](https://ollama.com/download/windows)
    - 部署指令：终端运行 `ollama run qwen2.5:7b`
 2. **GPU 运算验证问题**：
-   - **现象**：提问时 CPU 占用瞬间飙升至 100%，而 Radeon 680M GPU 占用极低。
-   - **原因分析**：官方版 Ollama 默认无法识别 `gfx1035` (680M) 架构，自动回退至 CPU 推理，导致响应延迟严重。
+   - **现象**：提问时 CPU 占用瞬间飙升至 50%+，而 Radeon 680M GPU 占用极低。
+   - **原因分析**：官方版 Ollama 默认无法识别 `**gfx1035**` (680M) 架构，自动回退至 CPU 推理，导致响应延迟严重。
 
 3.**核心突破：AMD 架构加速方案**
 针对 AMD 核显不加速的痛点，参考 [ollama-for-amd](https://github.com/likelovewant/ollama-for-amd) 进行优化。
