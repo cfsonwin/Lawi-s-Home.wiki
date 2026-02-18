@@ -51,8 +51,7 @@
    - **原因分析**：官方版 Ollama 默认无法识别 `**gfx1035**` (680M) 架构，自动回退至 CPU 推理，导致响应延迟严重。
 
 3. **核心突破：AMD 架构加速方案**
-针对 AMD 核显不加速的痛点，参考 [ollama-for-amd](https://github.com/likelovewant/ollama-for-amd) 进行优化。
-
+   - 针对 AMD 核显不加速的痛点，参考 [ollama-for-amd](https://github.com/likelovewant/ollama-for-amd) 进行优化。
 
 ### 4.3 模型选型博弈
 - **7B 模型**: 具备更强的逻辑推理能力，作为深度对话首选。
